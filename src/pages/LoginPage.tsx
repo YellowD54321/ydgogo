@@ -27,6 +27,12 @@ export default function LoginPage() {
     <div className='flex flex-col gap-6 justify-center items-center min-h-screen'>
       <h1 className='text-3xl font-bold'>ydgogo</h1>
 
+      {auth.sessionExpired && !loginMutation.isPending && (
+        <Alert severity='warning' className='max-w-xs'>
+          登入已過期，請重新登入。這台裝置上還沒同步的棋譜會保留。
+        </Alert>
+      )}
+
       {loginMutation.isPending && <CircularProgress size={24} />}
 
       {loginMutation.isError && (

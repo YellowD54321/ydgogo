@@ -1,3 +1,5 @@
+import { notifyUnauthorized } from './authEvents';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export class ApiError extends Error {
@@ -31,22 +33,36 @@ export async function fetchJson<T>(
     return undefined as T;
   }
 
-  const data = await response.json();
-
   if (!response.ok) {
-    throw new ApiError(response.status, data.error ?? 'Unknown error');
+    // 錯誤回應不一定是 JSON（例如 API Gateway 的預設錯誤），解析失敗也要保留 status
+    const errorData = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, errorData.error ?? 'Unknown error');
   }
+
+  const data = await response.json();
 
   return data as T;
 }
 
-export function fetchWithAuth<T>(
+export function isUnauthorizedError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
+export async function fetchWithAuth<T>(
   method: string,
   endpoint: string,
   token: string,
   body?: unknown,
 ): Promise<T> {
-  return fetchJson<T>(method, endpoint, body, {
-    Authorization: `Bearer ${token}`,
-  });
+  try {
+    return await fetchJson<T>(method, endpoint, body, {
+      Authorization: `Bearer ${token}`,
+    });
+  } catch (error) {
+    // token 過期或失效：通知 AuthProvider 登出，錯誤照樣往外丟
+    if (isUnauthorizedError(error)) {
+      notifyUnauthorized(token);
+    }
+    throw error;
+  }
 }
