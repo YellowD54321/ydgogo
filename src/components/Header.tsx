@@ -14,7 +14,7 @@ export default function Header() {
   return (
     <header className='flex justify-between items-center px-4 py-2 bg-neutral-950'>
       <Link to='/' className='text-lg font-bold text-white no-underline'>
-        ydgogo
+        Go Garret
       </Link>
 
       {auth.isAuthenticated ? (
