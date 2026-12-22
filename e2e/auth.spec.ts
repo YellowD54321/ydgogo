@@ -1,4 +1,5 @@
 import { test, expect, injectAuth } from './fixtures/auth';
+import { takeScreenshot } from './helpers/screenshot';
 
 /**
  * 路由守衛與認證繞過
@@ -8,6 +9,7 @@ test.describe('認證與路由守衛', () => {
   test('未登入訪問 /records 會被導向 /login', async ({ page }) => {
     await page.goto('/records');
     await expect(page).toHaveURL(/\/login$/);
+    await takeScreenshot(page, '01-login');
   });
 
   test('已登入可進入棋譜清單', async ({ page }) => {
@@ -37,5 +39,6 @@ test.describe('認證與路由守衛', () => {
       page.getByRole('heading', { name: '我的棋譜' }),
     ).toBeVisible();
     await expect(page.getByText('測試棋譜')).toBeVisible();
+    await takeScreenshot(page, '02-records-list');
   });
 });
