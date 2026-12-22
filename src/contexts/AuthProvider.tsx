@@ -24,8 +24,9 @@ function loadStoredAuth(): StoredAuth {
     const token = localStorage.getItem(AUTH_STORAGE_KEYS.TOKEN);
     const userJson = localStorage.getItem(AUTH_STORAGE_KEYS.USER);
 
+    // 這裡不能清 localStorage：StrictMode 會呼叫兩次初始化函式，
+    // 第一次清掉後第二次就讀不到過期的 token。清除放在 effect 裡做。
     if (token && isTokenExpired(token)) {
-      clearStoredAuth();
       return { token: null, user: null, expired: true };
     }
 
@@ -43,6 +44,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [token, setToken] = useState<string | null>(initial.token);
   const [user, setUser] = useState<UserInfo | null>(initial.user);
   const [sessionExpired, setSessionExpired] = useState(initial.expired);
+
+  // 載入時發現 token 已過期：清掉留在 localStorage 的舊登入資料
+  useEffect(() => {
+    if (initial.expired) clearStoredAuth();
+  }, [initial.expired]);
 
   const tokenRef = useRef(token);
   tokenRef.current = token;

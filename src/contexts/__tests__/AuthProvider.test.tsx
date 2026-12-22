@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { AuthProvider } from '../AuthProvider';
 import { useAuth } from '@/hooks/useAuth';
@@ -52,6 +53,20 @@ describe('AuthProvider session expiry', () => {
     expect(result.current.sessionExpired).toBe(true);
     expect(localStorage.getItem(AUTH_STORAGE_KEYS.TOKEN)).toBeNull();
     expect(localStorage.getItem(AUTH_STORAGE_KEYS.USER)).toBeNull();
+  });
+
+  it('keeps the expired flag under StrictMode (initializer runs twice)', () => {
+    storeAuth(fakeJwt(nowSeconds() - 60));
+    const strictWrapper = ({ children }: { children: React.ReactNode }) => (
+      <StrictMode>
+        <AuthProvider>{children}</AuthProvider>
+      </StrictMode>
+    );
+    const { result } = renderHook(() => useAuth(), { wrapper: strictWrapper });
+
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(result.current.sessionExpired).toBe(true);
+    expect(localStorage.getItem(AUTH_STORAGE_KEYS.TOKEN)).toBeNull();
   });
 
   it('signs out when the API rejects the current token', () => {
