@@ -25,7 +25,7 @@ export default function LoginPage() {
 
   return (
     <div className='flex flex-col gap-6 justify-center items-center min-h-screen'>
-      <h1 className='text-3xl font-bold'>ydgogo</h1>
+      <h1 className='text-3xl font-bold'>Go Garret</h1>
 
       {auth.sessionExpired && !loginMutation.isPending && (
         <Alert severity='warning' className='max-w-xs'>
