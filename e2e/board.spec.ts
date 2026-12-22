@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { placeStone, expectStoneCount, countStones } from './helpers/board';
+import { takeScreenshot } from './helpers/screenshot';
 
 /**
  * 棋盤核心流程（新對局頁 `/`，訪客模式，不需登入、不依賴後端）
@@ -25,6 +26,7 @@ test.describe('棋盤操作', () => {
     const board = page.locator('svg').first();
     await expect(board.locator('circle[fill="black"]')).toHaveCount(1);
     await expect(board.locator('circle[fill="white"]')).toHaveCount(1);
+    await takeScreenshot(page, '03-board-two-stones');
   });
 
   test('包圍對方棋子可提子', async ({ page }) => {
@@ -38,6 +40,7 @@ test.describe('棋盤操作', () => {
     const board = page.locator('svg').first();
     await expect(board.locator('circle[fill="white"]')).toHaveCount(0);
     await expect(board.locator('circle[fill="black"]')).toHaveCount(2);
+    await takeScreenshot(page, '04-board-capture');
   });
 
   test('落子後重整頁面草稿仍保留', async ({ page }) => {
@@ -52,5 +55,6 @@ test.describe('棋盤操作', () => {
     await expect(async () => {
       expect(await countStones(page)).toBe(1);
     }).toPass();
+    await takeScreenshot(page, '05-board-after-reload');
   });
 });
