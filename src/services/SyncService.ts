@@ -1,5 +1,6 @@
 import { DraftService } from './DraftService';
 import { updateRecord } from './api/recordsApi';
+import { isUnauthorizedError } from './api/common/apiClient';
 import { ISerializedMoveTree } from '@/models/serialize/types';
 
 export class SyncService {
@@ -26,8 +27,10 @@ export class SyncService {
           result.updatedAt,
         );
         synced++;
-      } catch {
+      } catch (error) {
         failed++;
+        // 登入已失效：其餘草稿也會失敗，保留為 pending 等重新登入後再同步
+        if (isUnauthorizedError(error)) break;
       }
     }
 
