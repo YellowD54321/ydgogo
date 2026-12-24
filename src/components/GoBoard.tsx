@@ -63,6 +63,7 @@ const GoBoard: FC = () => {
     <>
       <div className='overflow-hidden max-w-full max-h-full'>
         <svg
+          data-testid='go-board'
           width={BOARD_DIMENSIONS.WIDTH}
           height={BOARD_DIMENSIONS.HEIGHT}
           viewBox={`0 0 ${BOARD_DIMENSIONS.WIDTH} ${BOARD_DIMENSIONS.HEIGHT}`}

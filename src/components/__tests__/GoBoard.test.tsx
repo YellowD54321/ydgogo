@@ -101,6 +101,10 @@ describe('GoBoard', () => {
       expect(board).toHaveAttribute('height', String(BOARD_DIMENSIONS.HEIGHT));
     });
 
+    test('board svg has data-testid for E2E tests', () => {
+      expect(board).toHaveAttribute('data-testid', 'go-board');
+    });
+
     test('renders correct number of grid lines', () => {
       const verticalLines = container.querySelectorAll(
         `line[y1="${BOARD_CONFIG.PADDING}"][y2="${
