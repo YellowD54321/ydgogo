@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { placeStone, expectStoneCount, countStones } from './helpers/board';
+import {
+  getBoard,
+  placeStone,
+  expectStoneCount,
+  countStones,
+} from './helpers/board';
 import { takeScreenshot } from './helpers/screenshot';
 
 /**
@@ -10,7 +15,7 @@ test.describe('棋盤操作', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     // 等待草稿載入完成，棋盤渲染
-    await expect(page.locator('svg').first()).toBeVisible();
+    await expect(getBoard(page)).toBeVisible();
   });
 
   test('可在棋盤上落子', async ({ page }) => {
@@ -23,7 +28,7 @@ test.describe('棋盤操作', () => {
     await placeStone(page, 15, 3);
     await expectStoneCount(page, 2);
 
-    const board = page.locator('svg').first();
+    const board = getBoard(page);
     await expect(board.locator('circle[fill="black"]')).toHaveCount(1);
     await expect(board.locator('circle[fill="white"]')).toHaveCount(1);
     await takeScreenshot(page, '03-board-two-stones');
@@ -37,7 +42,7 @@ test.describe('棋盤操作', () => {
 
     // 若沒提子會有 3 顆；提掉白子後僅剩 2 顆黑子
     await expectStoneCount(page, 2);
-    const board = page.locator('svg').first();
+    const board = getBoard(page);
     await expect(board.locator('circle[fill="white"]')).toHaveCount(0);
     await expect(board.locator('circle[fill="black"]')).toHaveCount(2);
     await takeScreenshot(page, '04-board-capture');
@@ -50,7 +55,7 @@ test.describe('棋盤操作', () => {
     // 等草稿寫入 IndexedDB 後重整
     await page.waitForTimeout(300);
     await page.reload();
-    await expect(page.locator('svg').first()).toBeVisible();
+    await expect(getBoard(page)).toBeVisible();
 
     await expect(async () => {
       expect(await countStones(page)).toBe(1);
