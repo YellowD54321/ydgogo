@@ -126,4 +126,8 @@ localStorage（key 見 `src/constants/authConfig.ts`），讓路由守衛視為�
 
 ### CI
 
-每個 pull request 都會在 GitHub Actions 跑單元測試（`.github/workflows/unit-test.yml`）和 E2E 測試（`.github/workflows/e2e-test.yml`）。
+每個 pull request 和 push 到 `master` 時，GitHub Actions 都會跑：
+
+- lint 和 TypeScript 型別檢查加建置（`.github/workflows/lint-build.yml`，即 `npm run lint` 和 `npm run build`）
+- 單元測試（`.github/workflows/unit-test.yml`）
+- E2E 測試（`.github/workflows/e2e-test.yml`）
