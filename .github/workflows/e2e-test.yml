@@ -3,6 +3,8 @@ name: E2E Test Check
 on:
   pull_request:
     branches: ['**']
+  push:
+    branches: [master]
 
 jobs:
   e2e:
