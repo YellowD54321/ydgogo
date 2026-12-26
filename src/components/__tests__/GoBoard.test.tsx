@@ -528,7 +528,7 @@ describe('GoBoard', () => {
     test('board is focusable and has an accessible name', () => {
       const { svg } = renderBoard();
       expect(svg).toHaveAttribute('tabindex', '0');
-      expect(svg).toHaveAccessibleName(/圍棋棋盤/);
+      expect(svg).toHaveAccessibleName(/Go board/);
     });
 
     test('mouse focus alone does not show the keyboard cursor', () => {
@@ -546,7 +546,7 @@ describe('GoBoard', () => {
       expect(handleClick).not.toHaveBeenCalled();
       expect(getAllByTestId('keyboard-cursor').at(-1)).toBeInTheDocument();
       expect(getAllByTestId('board-announcer').at(-1)).toHaveTextContent(
-        'K10，空'
+        'K10, empty'
       );
     });
 
@@ -559,7 +559,7 @@ describe('GoBoard', () => {
       fireEvent.keyDown(svg, { key: 'ArrowLeft' });
       expect(handleMouseMove).toHaveBeenLastCalledWith({ x: 0, y: 9 });
       expect(getAllByTestId('board-announcer').at(-1)).toHaveTextContent(
-        'A10，空'
+        'A10, empty'
       );
     });
 
@@ -579,7 +579,7 @@ describe('GoBoard', () => {
       fireEvent.keyDown(svg, { key: 'Enter' });
       expect(handleClick).not.toHaveBeenCalled();
       expect(getAllByTestId('board-announcer').at(-1)).toHaveTextContent(
-        'K10，黑子'
+        'K10, black stone'
       );
     });
 

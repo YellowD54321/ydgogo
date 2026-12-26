@@ -2,7 +2,7 @@ import { createLink, Link, useRouter } from '@tanstack/react-router';
 import { Button } from '@mui/material';
 import { useAuth } from '@/hooks/useAuth';
 
-// 外觀是按鈕、語意是連結，避免把 <button> 包在 <a> 裡
+// Looks like a button but is a link, so no <button> sits inside an <a>
 const ButtonLink = createLink(Button);
 
 export default function Header() {

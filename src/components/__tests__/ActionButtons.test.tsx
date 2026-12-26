@@ -120,22 +120,22 @@ describe('ActionButtons', () => {
     const { container } = render(<ActionButtons />);
 
     expect(
-      container.querySelector('[data-tooltip="清除棋盤"]')
+      container.querySelector('[data-tooltip="Clear board"]')
     ).toBeInTheDocument();
     expect(
-      container.querySelector('[data-tooltip="上一步"]')
+      container.querySelector('[data-tooltip="Previous move"]')
     ).toBeInTheDocument();
     expect(
-      container.querySelector('[data-tooltip="下一步"]')
+      container.querySelector('[data-tooltip="Next move"]')
     ).toBeInTheDocument();
   });
 
   it('should give every icon button an accessible name', () => {
     const { getByRole } = render(<ActionButtons />);
 
-    expect(getByRole('button', { name: '清除棋盤' })).toBeInTheDocument();
-    expect(getByRole('button', { name: '上一步' })).toBeInTheDocument();
-    expect(getByRole('button', { name: '下一步' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Clear board' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Previous move' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Next move' })).toBeInTheDocument();
   });
 
   it('should render all icons', () => {

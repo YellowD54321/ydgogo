@@ -1,7 +1,7 @@
 import { BOARD_CONFIG } from '@/constants/gameConfig';
 import { Point } from '@/types/point';
 
-// 圍棋慣用座標：橫排 A–T（跳過 I），直排由下往上 1–19
+// Standard Go coordinates: columns A–T (no I), rows 1–19 from the bottom
 const COLUMN_LETTERS = 'ABCDEFGHJKLMNOPQRST';
 
 export const toBoardCoordinate = (
@@ -16,8 +16,8 @@ export type BoardKeyAction =
   | null;
 
 /**
- * 鍵盤操作棋盤：方向鍵移動游標（停在邊上），Home/End 到該列頭尾，
- * Enter 或空白鍵落子，Escape 離開。
+ * Board keyboard controls: arrow keys move the cursor (stopping at the edge),
+ * Home/End jump to the row ends, Enter or Space places a stone, Escape leaves.
  */
 export const getBoardKeyAction = (
   key: string,

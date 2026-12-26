@@ -123,7 +123,7 @@ export default function RecordListPage() {
               secondaryAction={
                 <IconButton
                   edge='end'
-                  aria-label={`刪除「${record.title}」`}
+                  aria-label={`Delete ${record.title}`}
                   onClick={(e) => handleDeleteClick(e, record)}
                   disabled={deleteMutation.isPending}
                 >

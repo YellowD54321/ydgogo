@@ -16,17 +16,17 @@ import {
 const CENTER = Math.floor(BOARD_CONFIG.SIZE / 2);
 
 const STONE_LABEL: Record<StoneColor, string> = {
-  [StoneColor.Empty]: '空',
-  [StoneColor.Black]: '黑子',
-  [StoneColor.White]: '白子',
+  [StoneColor.Empty]: 'empty',
+  [StoneColor.Black]: 'black stone',
+  [StoneColor.White]: 'white stone',
 };
 
 const GoBoard: FC = () => {
   const { boardState, hoverPosition, handleMouseMove, handleClick, nextColor } =
     useMove();
 
-  // 鍵盤游標：只在用鍵盤操作時出現，和滑鼠的預覽棋子分開記，
-  // 因為游標可以停在已經有棋子的點上
+  // Keyboard cursor, kept apart from the mouse preview because it can
+  // rest on an occupied point
   const [keyboardCursor, setKeyboardCursor] = useState<Point | null>(null);
 
   // 觸控放大鏡功能
@@ -43,7 +43,7 @@ const GoBoard: FC = () => {
   });
 
   const handleMouseMoveOnBoard = (e: React.MouseEvent<SVGElement>) => {
-    // 改用滑鼠時收起鍵盤游標
+    // Hide the keyboard cursor once the mouse takes over
     if (keyboardCursor) setKeyboardCursor(null);
     const rect = e.currentTarget.getBoundingClientRect();
 
@@ -86,8 +86,8 @@ const GoBoard: FC = () => {
     if (!action) return;
     e.preventDefault();
 
-    // 第一次按鍵先把游標放在天元，不要一按就落子或移動
-    // （不在 focus 時放，因為滑鼠點棋盤也會 focus）
+    // The first key press only places the cursor on the center point.
+    // Not done on focus, because a mouse click also focuses the board.
     if (!keyboardCursor && action.type !== 'leave') {
       moveKeyboardCursor(cursor);
       return;
@@ -106,7 +106,7 @@ const GoBoard: FC = () => {
   };
 
   const cursorAnnouncement = keyboardCursor
-    ? `${toBoardCoordinate(keyboardCursor)}，${
+    ? `${toBoardCoordinate(keyboardCursor)}, ${
         STONE_LABEL[boardState[keyboardCursor.y][keyboardCursor.x]]
       }`
     : '';
@@ -126,7 +126,7 @@ const GoBoard: FC = () => {
         <svg
           data-testid='go-board'
           role='application'
-          aria-label='圍棋棋盤。用方向鍵移動游標，Enter 或空白鍵落子，Escape 離開棋盤'
+          aria-label='Go board. Use arrow keys to move, Enter or Space to place a stone, Escape to leave the board'
           tabIndex={0}
           width={BOARD_DIMENSIONS.WIDTH}
           height={BOARD_DIMENSIONS.HEIGHT}
@@ -232,7 +232,7 @@ const GoBoard: FC = () => {
               />
             )}
 
-          {/* 鍵盤游標 */}
+          {/* Keyboard cursor */}
           {keyboardCursor && (
             <rect
               data-testid='keyboard-cursor'
@@ -255,7 +255,7 @@ const GoBoard: FC = () => {
             />
           )}
         </svg>
-        {/* 螢幕閱讀器朗讀游標位置 */}
+        {/* Announce the cursor position to screen readers */}
         <div className='sr-only' aria-live='polite' data-testid='board-announcer'>
           {cursorAnnouncement}
         </div>
