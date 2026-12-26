@@ -71,15 +71,24 @@ export default function RecordToolbar({
               size='small'
               autoFocus
               variant='standard'
+              slotProps={{ htmlInput: { 'aria-label': '棋譜標題' } }}
             />
-            <IconButton size='small' onClick={handleTitleConfirm}>
+            <IconButton
+              size='small'
+              aria-label='完成編輯標題'
+              onClick={handleTitleConfirm}
+            >
               <Check fontSize='small' />
             </IconButton>
           </>
         ) : (
           <>
             <span className='text-lg font-semibold'>{title}</span>
-            <IconButton size='small' onClick={() => setIsEditingTitle(true)}>
+            <IconButton
+              size='small'
+              aria-label='編輯標題'
+              onClick={() => setIsEditingTitle(true)}
+            >
               <Edit fontSize='small' />
             </IconButton>
           </>
@@ -88,6 +97,7 @@ export default function RecordToolbar({
         <Tooltip title='儲存到雲端'>
           <span>
             <IconButton
+              aria-label='儲存到雲端'
               onClick={() => saveMutation.mutate()}
               disabled={saveMutation.isPending}
               color='primary'

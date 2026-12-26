@@ -8,6 +8,7 @@ import { MoveTree } from '@/models/moveTree/MoveTree';
 
 interface IconButtonProps {
   children: React.ReactNode;
+  'aria-label'?: string;
   onClick?: () => void;
   disabled?: boolean;
 }
@@ -31,8 +32,18 @@ interface ButtonProps {
 }
 
 jest.mock('@mui/material', () => ({
-  IconButton: ({ children, onClick, disabled }: IconButtonProps) => (
-    <button onClick={onClick} disabled={disabled} data-testid='icon-button'>
+  IconButton: ({
+    children,
+    onClick,
+    disabled,
+    'aria-label': ariaLabel,
+  }: IconButtonProps) => (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      data-testid='icon-button'
+    >
       {children}
     </button>
   ),
@@ -109,14 +120,22 @@ describe('ActionButtons', () => {
     const { container } = render(<ActionButtons />);
 
     expect(
-      container.querySelector('[data-tooltip="Clear"]')
+      container.querySelector('[data-tooltip="清除棋盤"]')
     ).toBeInTheDocument();
     expect(
-      container.querySelector('[data-tooltip="Previous"]')
+      container.querySelector('[data-tooltip="上一步"]')
     ).toBeInTheDocument();
     expect(
-      container.querySelector('[data-tooltip="Next"]')
+      container.querySelector('[data-tooltip="下一步"]')
     ).toBeInTheDocument();
+  });
+
+  it('should give every icon button an accessible name', () => {
+    const { getByRole } = render(<ActionButtons />);
+
+    expect(getByRole('button', { name: '清除棋盤' })).toBeInTheDocument();
+    expect(getByRole('button', { name: '上一步' })).toBeInTheDocument();
+    expect(getByRole('button', { name: '下一步' })).toBeInTheDocument();
   });
 
   it('should render all icons', () => {
