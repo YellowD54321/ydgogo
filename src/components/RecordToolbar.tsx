@@ -71,23 +71,33 @@ export default function RecordToolbar({
               size='small'
               autoFocus
               variant='standard'
+              slotProps={{ htmlInput: { 'aria-label': 'Record title' } }}
             />
-            <IconButton size='small' onClick={handleTitleConfirm}>
+            <IconButton
+              size='small'
+              aria-label='Done editing title'
+              onClick={handleTitleConfirm}
+            >
               <Check fontSize='small' />
             </IconButton>
           </>
         ) : (
           <>
             <span className='text-lg font-semibold'>{title}</span>
-            <IconButton size='small' onClick={() => setIsEditingTitle(true)}>
+            <IconButton
+              size='small'
+              aria-label='Edit title'
+              onClick={() => setIsEditingTitle(true)}
+            >
               <Edit fontSize='small' />
             </IconButton>
           </>
         )}
 
-        <Tooltip title='儲存到雲端'>
+        <Tooltip title='Save to cloud'>
           <span>
             <IconButton
+              aria-label='Save to cloud'
               onClick={() => saveMutation.mutate()}
               disabled={saveMutation.isPending}
               color='primary'

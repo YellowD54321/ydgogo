@@ -513,4 +513,82 @@ describe('GoBoard', () => {
       expect(nextColor).toBe(StoneColor.Black);
     });
   });
+  describe('Keyboard Accessibility', () => {
+    const renderBoard = (overrides = {}) => {
+      const handleMouseMove = jest.fn();
+      const handleClick = jest.fn();
+      mockUseMove.mockImplementation(() =>
+        createDefaultMockResult({ handleMouseMove, handleClick, ...overrides })
+      );
+      const view = render(<GoBoard />, { wrapper });
+      const svg = view.getAllByRole('application').at(-1)!;
+      return { ...view, svg, handleMouseMove, handleClick };
+    };
+
+    test('board is focusable and has an accessible name', () => {
+      const { svg } = renderBoard();
+      expect(svg).toHaveAttribute('tabindex', '0');
+      expect(svg).toHaveAccessibleName(/Go board/);
+    });
+
+    test('mouse focus alone does not show the keyboard cursor', () => {
+      const { svg, queryByTestId, handleMouseMove } = renderBoard();
+      fireEvent.focus(svg);
+      expect(queryByTestId('keyboard-cursor')).not.toBeInTheDocument();
+      expect(handleMouseMove).not.toHaveBeenCalled();
+    });
+
+    test('first key press puts the cursor on the center point', () => {
+      const { svg, getAllByTestId, handleMouseMove, handleClick } =
+        renderBoard();
+      fireEvent.keyDown(svg, { key: 'Enter' });
+      expect(handleMouseMove).toHaveBeenCalledWith({ x: 9, y: 9 });
+      expect(handleClick).not.toHaveBeenCalled();
+      expect(getAllByTestId('keyboard-cursor').at(-1)).toBeInTheDocument();
+      expect(getAllByTestId('board-announcer').at(-1)).toHaveTextContent(
+        'K10, empty'
+      );
+    });
+
+    test('arrow keys move the cursor and stop at the edge', () => {
+      const { svg, handleMouseMove, getAllByTestId } = renderBoard();
+      fireEvent.keyDown(svg, { key: 'ArrowUp' });
+      fireEvent.keyDown(svg, { key: 'ArrowRight' });
+      expect(handleMouseMove).toHaveBeenLastCalledWith({ x: 10, y: 9 });
+      fireEvent.keyDown(svg, { key: 'Home' });
+      fireEvent.keyDown(svg, { key: 'ArrowLeft' });
+      expect(handleMouseMove).toHaveBeenLastCalledWith({ x: 0, y: 9 });
+      expect(getAllByTestId('board-announcer').at(-1)).toHaveTextContent(
+        'A10, empty'
+      );
+    });
+
+    test('Enter and Space place a stone on an empty point', () => {
+      const { svg, handleClick } = renderBoard();
+      fireEvent.keyDown(svg, { key: 'ArrowDown' });
+      fireEvent.keyDown(svg, { key: 'ArrowDown' });
+      fireEvent.keyDown(svg, { key: ' ' });
+      expect(handleClick).toHaveBeenCalledWith({ x: 9, y: 10 });
+    });
+
+    test('does not place a stone on an occupied point', () => {
+      const boardState = EMPTY_BOARD.map((row) => [...row]);
+      boardState[9][9] = StoneColor.Black;
+      const { svg, handleClick, getAllByTestId } = renderBoard({ boardState });
+      fireEvent.keyDown(svg, { key: 'Enter' });
+      fireEvent.keyDown(svg, { key: 'Enter' });
+      expect(handleClick).not.toHaveBeenCalled();
+      expect(getAllByTestId('board-announcer').at(-1)).toHaveTextContent(
+        'K10, black stone'
+      );
+    });
+
+    test('blur hides the cursor and clears the preview', () => {
+      const { svg, handleMouseMove, queryAllByTestId } = renderBoard();
+      fireEvent.keyDown(svg, { key: 'Enter' });
+      fireEvent.blur(svg);
+      expect(handleMouseMove).toHaveBeenLastCalledWith(null);
+      expect(queryAllByTestId('keyboard-cursor')).toHaveLength(0);
+    });
+  });
 });

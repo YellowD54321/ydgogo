@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import {
   BOARD_CONFIG,
   BOARD_DIMENSIONS,
@@ -7,10 +7,27 @@ import {
 import { useMove } from '@/hooks/useMove';
 import { useTouchMagnifier } from '@/hooks/useTouchMagnifier';
 import MagnifierOverlay from '@/components/MagnifierOverlay';
+import { Point } from '@/types/point';
+import {
+  getBoardKeyAction,
+  toBoardCoordinate,
+} from '@/utils/boardCoordinate';
+
+const CENTER = Math.floor(BOARD_CONFIG.SIZE / 2);
+
+const STONE_LABEL: Record<StoneColor, string> = {
+  [StoneColor.Empty]: 'empty',
+  [StoneColor.Black]: 'black stone',
+  [StoneColor.White]: 'white stone',
+};
 
 const GoBoard: FC = () => {
   const { boardState, hoverPosition, handleMouseMove, handleClick, nextColor } =
     useMove();
+
+  // Keyboard cursor, kept apart from the mouse preview because it can
+  // rest on an occupied point
+  const [keyboardCursor, setKeyboardCursor] = useState<Point | null>(null);
 
   // 觸控放大鏡功能
   const { touchState, touchHandlers } = useTouchMagnifier({
@@ -26,6 +43,8 @@ const GoBoard: FC = () => {
   });
 
   const handleMouseMoveOnBoard = (e: React.MouseEvent<SVGElement>) => {
+    // Hide the keyboard cursor once the mouse takes over
+    if (keyboardCursor) setKeyboardCursor(null);
     const rect = e.currentTarget.getBoundingClientRect();
 
     // 計算SVG的縮放比例
@@ -50,6 +69,48 @@ const GoBoard: FC = () => {
     }
   };
 
+  const moveKeyboardCursor = (point: Point) => {
+    setKeyboardCursor(point);
+    handleMouseMove(point);
+  };
+
+  const handleBoardBlur = () => {
+    if (!keyboardCursor) return;
+    setKeyboardCursor(null);
+    handleMouseMove(null);
+  };
+
+  const handleBoardKeyDown = (e: React.KeyboardEvent<SVGElement>) => {
+    const cursor = keyboardCursor ?? { x: CENTER, y: CENTER };
+    const action = getBoardKeyAction(e.key, cursor);
+    if (!action) return;
+    e.preventDefault();
+
+    // The first key press only places the cursor on the center point.
+    // Not done on focus, because a mouse click also focuses the board.
+    if (!keyboardCursor && action.type !== 'leave') {
+      moveKeyboardCursor(cursor);
+      return;
+    }
+
+    if (action.type === 'move') {
+      moveKeyboardCursor(action.point);
+    } else if (action.type === 'place') {
+      if (boardState[cursor.y][cursor.x] === StoneColor.Empty) {
+        handleClick(cursor);
+      }
+      setKeyboardCursor(cursor);
+    } else {
+      e.currentTarget.blur();
+    }
+  };
+
+  const cursorAnnouncement = keyboardCursor
+    ? `${toBoardCoordinate(keyboardCursor)}, ${
+        STONE_LABEL[boardState[keyboardCursor.y][keyboardCursor.x]]
+      }`
+    : '';
+
   const handleBoardClick = (): void => {
     if (
       hoverPosition &&
@@ -64,15 +125,20 @@ const GoBoard: FC = () => {
       <div className='overflow-hidden max-w-full max-h-full'>
         <svg
           data-testid='go-board'
+          role='application'
+          aria-label='Go board. Use arrow keys to move, Enter or Space to place a stone, Escape to leave the board'
+          tabIndex={0}
           width={BOARD_DIMENSIONS.WIDTH}
           height={BOARD_DIMENSIONS.HEIGHT}
           viewBox={`0 0 ${BOARD_DIMENSIONS.WIDTH} ${BOARD_DIMENSIONS.HEIGHT}`}
           preserveAspectRatio='xMidYMid meet'
-          className='max-w-full h-auto'
+          className='max-w-full h-auto focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
           style={{ touchAction: 'none' }}
           onMouseMove={handleMouseMoveOnBoard}
           onMouseLeave={() => handleMouseMove(null)}
           onClick={handleBoardClick}
+          onBlur={handleBoardBlur}
+          onKeyDown={handleBoardKeyDown}
           {...touchHandlers}
         >
           {/* 木頭底色 */}
@@ -165,7 +231,34 @@ const GoBoard: FC = () => {
                 opacity={0.5}
               />
             )}
+
+          {/* Keyboard cursor */}
+          {keyboardCursor && (
+            <rect
+              data-testid='keyboard-cursor'
+              x={
+                BOARD_CONFIG.PADDING +
+                keyboardCursor.x * BOARD_CONFIG.CELL_SIZE -
+                BOARD_CONFIG.CELL_SIZE / 2
+              }
+              y={
+                BOARD_CONFIG.PADDING +
+                keyboardCursor.y * BOARD_CONFIG.CELL_SIZE -
+                BOARD_CONFIG.CELL_SIZE / 2
+              }
+              width={BOARD_CONFIG.CELL_SIZE}
+              height={BOARD_CONFIG.CELL_SIZE}
+              fill='none'
+              stroke='#1d4ed8'
+              strokeWidth={2}
+              pointerEvents='none'
+            />
+          )}
         </svg>
+        {/* Announce the cursor position to screen readers */}
+        <div className='sr-only' aria-live='polite' data-testid='board-announcer'>
+          {cursorAnnouncement}
+        </div>
       </div>
 
       {/* 觸控放大鏡 */}

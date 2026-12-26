@@ -34,25 +34,37 @@ const ActionButtons = () => {
   return (
     <>
       <div className='flex fixed bottom-4 left-1/2 z-10 gap-2 p-2 bg-white rounded-lg shadow-md transform -translate-x-1/2'>
-        <Tooltip title='Clear'>
+        <Tooltip title='Clear board'>
           <span>
-            <IconButton onClick={handleClearClick} disabled={!canClear}>
+            <IconButton
+              aria-label='Clear board'
+              onClick={handleClearClick}
+              disabled={!canClear}
+            >
               <RestartAlt />
             </IconButton>
           </span>
         </Tooltip>
 
-        <Tooltip title='Previous'>
+        <Tooltip title='Previous move'>
           <span>
-            <IconButton onClick={handlePreviousStep} disabled={!canPrevious}>
+            <IconButton
+              aria-label='Previous move'
+              onClick={handlePreviousStep}
+              disabled={!canPrevious}
+            >
               <ArrowBack />
             </IconButton>
           </span>
         </Tooltip>
 
-        <Tooltip title='Next'>
+        <Tooltip title='Next move'>
           <span>
-            <IconButton onClick={handleNextStep} disabled={!canNext}>
+            <IconButton
+              aria-label='Next move'
+              onClick={handleNextStep}
+              disabled={!canNext}
+            >
               <ArrowForward />
             </IconButton>
           </span>

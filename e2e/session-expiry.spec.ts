@@ -50,7 +50,7 @@ test.describe('登入過期', () => {
 
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByText(EXPIRED_MESSAGE)).toBeVisible();
-    await expect(page.getByRole('button', { name: '登入' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '登入', exact: true })).toBeVisible();
     expect(
       await page.evaluate((key) => localStorage.getItem(key), AUTH_STORAGE_KEYS.TOKEN),
     ).toBeNull();
@@ -87,7 +87,7 @@ test.describe('登入過期', () => {
 
     await page.goto('/records');
     await page.getByRole('button', { name: '登出' }).click();
-    await page.getByRole('button', { name: '登入' }).click();
+    await page.getByRole('link', { name: '登入', exact: true }).click();
 
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByText(EXPIRED_MESSAGE)).toHaveCount(0);

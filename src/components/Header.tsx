@@ -1,6 +1,9 @@
-import { Link, useRouter } from '@tanstack/react-router';
+import { createLink, Link, useRouter } from '@tanstack/react-router';
 import { Button } from '@mui/material';
 import { useAuth } from '@/hooks/useAuth';
+
+// Looks like a button but is a link, so no <button> sits inside an <a>
+const ButtonLink = createLink(Button);
 
 export default function Header() {
   const auth = useAuth();
@@ -36,11 +39,9 @@ export default function Header() {
           </Button>
         </div>
       ) : (
-        <Link to='/login'>
-          <Button size='small' variant='outlined' color='inherit'>
-            登入
-          </Button>
-        </Link>
+        <ButtonLink to='/login' size='small' variant='outlined' color='inherit'>
+          登入
+        </ButtonLink>
       )}
     </header>
   );
