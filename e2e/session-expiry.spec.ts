@@ -40,7 +40,7 @@ async function injectToken(page: Page, token: string) {
 }
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
-const EXPIRED_MESSAGE = '登入已過期，請重新登入';
+const EXPIRED_MESSAGE = 'Your session has expired. Please sign in again';
 
 test.describe('登入過期', () => {
   test('本機 token 已過期：開 /records 會導回 /login 並提示', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('登入過期', () => {
 
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByText(EXPIRED_MESSAGE)).toBeVisible();
-    await expect(page.getByRole('link', { name: '登入', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
     expect(
       await page.evaluate((key) => localStorage.getItem(key), AUTH_STORAGE_KEYS.TOKEN),
     ).toBeNull();
@@ -72,7 +72,7 @@ test.describe('登入過期', () => {
 
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByText(EXPIRED_MESSAGE)).toBeVisible();
-    await expect(page.getByText('載入棋譜列表失敗')).toHaveCount(0);
+    await expect(page.getByText("Couldn't load your games")).toHaveCount(0);
   });
 
   test('手動登出不會顯示過期提示', async ({ page }) => {
@@ -86,8 +86,8 @@ test.describe('登入過期', () => {
     );
 
     await page.goto('/records');
-    await page.getByRole('button', { name: '登出' }).click();
-    await page.getByRole('link', { name: '登入', exact: true }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByText(EXPIRED_MESSAGE)).toHaveCount(0);

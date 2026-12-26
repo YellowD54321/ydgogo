@@ -72,14 +72,16 @@ const ActionButtons = () => {
       </div>
 
       <Dialog open={openClearDialog} onClose={handleCancelClear}>
-        <DialogTitle>確認清除</DialogTitle>
+        <DialogTitle>Clear board?</DialogTitle>
         <DialogContent>
-          <DialogContentText>確認要清除所有棋子嗎？</DialogContentText>
+          <DialogContentText>
+            This removes every stone from the board.
+          </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancelClear}>取消</Button>
+          <Button onClick={handleCancelClear}>Cancel</Button>
           <Button onClick={handleConfirmClear} color='primary' autoFocus>
-            確認
+            Clear
           </Button>
         </DialogActions>
       </Dialog>

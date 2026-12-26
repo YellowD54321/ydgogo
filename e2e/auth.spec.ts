@@ -36,7 +36,7 @@ test.describe('認證與路由守衛', () => {
 
     await page.goto('/records');
     await expect(
-      page.getByRole('heading', { name: '我的棋譜' }),
+      page.getByRole('heading', { name: 'My Games' }),
     ).toBeVisible();
     await expect(page.getByText('測試棋譜')).toBeVisible();
     await takeScreenshot(page, '02-records-list');

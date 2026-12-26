@@ -7,7 +7,11 @@ import {
   ReactNode,
   FC,
 } from 'react';
-import { BOARD_CONFIG, StoneColor } from '@/constants/gameConfig';
+import {
+  BOARD_CONFIG,
+  DEFAULT_RECORD_TITLE,
+  StoneColor,
+} from '@/constants/gameConfig';
 import { MoveTree } from '@/models/moveTree/MoveTree';
 import { IMoveNode } from '@/models/moveNode/types';
 import { MoveContext } from './MoveContext';
@@ -69,7 +73,7 @@ export const MoveProvider: FC<MoveProviderProps> = ({
       if (isCloudRecord) {
         await draftService.saveCloudDraft(
           moveTreeRef.current,
-          recordTitle || '未命名棋譜',
+          recordTitle || DEFAULT_RECORD_TITLE,
           userId,
           recordId,
         );

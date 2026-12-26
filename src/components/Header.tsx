@@ -26,7 +26,7 @@ export default function Header() {
             to='/records'
             className='text-sm no-underline text-neutral-300 hover:text-white'
           >
-            我的棋譜
+            My Games
           </Link>
           <span className='text-sm text-neutral-300'>{auth.user?.email}</span>
           <Button
@@ -35,12 +35,12 @@ export default function Header() {
             color='inherit'
             onClick={handleLogout}
           >
-            登出
+            Sign out
           </Button>
         </div>
       ) : (
         <ButtonLink to='/login' size='small' variant='outlined' color='inherit'>
-          登入
+          Sign in
         </ButtonLink>
       )}
     </header>
