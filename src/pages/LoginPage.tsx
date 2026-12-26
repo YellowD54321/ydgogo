@@ -29,7 +29,8 @@ export default function LoginPage() {
 
       {auth.sessionExpired && !loginMutation.isPending && (
         <Alert severity='warning' className='max-w-xs'>
-          登入已過期，請重新登入。這台裝置上還沒同步的棋譜會保留。
+          Your session has expired. Please sign in again. Games not yet synced
+          on this device are kept.
         </Alert>
       )}
 
@@ -37,7 +38,7 @@ export default function LoginPage() {
 
       {loginMutation.isError && (
         <Alert severity='error' className='max-w-xs'>
-          登入失敗，請稍後再試
+          Sign-in failed. Please try again later.
         </Alert>
       )}
 

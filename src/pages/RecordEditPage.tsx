@@ -42,7 +42,9 @@ function RecordEditContent() {
   if (recordQuery.isError) {
     return (
       <div className='flex justify-center items-center px-4 h-full'>
-        <Alert severity='error'>載入棋譜失敗，請稍後再試</Alert>
+        <Alert severity='error'>
+          Couldn't load this game. Please try again later.
+        </Alert>
       </div>
     );
   }

@@ -35,6 +35,9 @@ export enum StoneColor {
   White = 'white',
 }
 
+// Default title for a new cloud game record
+export const DEFAULT_RECORD_TITLE = 'Untitled Game';
+
 export const DRAFT_CONFIG = {
   NEW_GAME_ID: 'new-game-draft',
   NEW_GAME_TITLE: 'New Game',

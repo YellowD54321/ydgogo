@@ -229,7 +229,7 @@ describe('ActionButtons', () => {
     // 確認對話框出現
     expect(queryByTestId('dialog')).toBeInTheDocument();
     expect(queryByTestId('dialog-content-text')).toHaveTextContent(
-      '確認要清除所有棋子嗎？'
+      'This removes every stone from the board.'
     );
   });
 

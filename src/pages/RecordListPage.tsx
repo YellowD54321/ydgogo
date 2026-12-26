@@ -25,6 +25,7 @@ import {
 } from '@/services/api/recordsApi';
 import { RecordListItem } from '@/types/apis/recordsApi.types';
 import { MoveTree } from '@/models/moveTree/MoveTree';
+import { DEFAULT_RECORD_TITLE } from '@/constants/gameConfig';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('zh-TW', {
@@ -53,7 +54,7 @@ export default function RecordListPage() {
     mutationFn: () => {
       const emptyTree = new MoveTree();
       const gameTree = JSON.parse(emptyTree.serialize());
-      return createRecord(token, { title: '未命名棋譜', gameTree });
+      return createRecord(token, { title: DEFAULT_RECORD_TITLE, gameTree });
     },
     onSuccess: (data) => {
       router.navigate({
@@ -85,14 +86,14 @@ export default function RecordListPage() {
   return (
     <div className='flex flex-col items-center px-4 py-6 mx-auto max-w-lg'>
       <div className='flex justify-between items-center mb-4 w-full'>
-        <h1 className='text-xl font-bold'>我的棋譜</h1>
+        <h1 className='text-xl font-bold'>My Games</h1>
         <Button
           variant='contained'
           startIcon={<Add />}
           onClick={() => createMutation.mutate()}
           disabled={createMutation.isPending}
         >
-          新增棋譜
+          New Game
         </Button>
       </div>
 
@@ -100,18 +101,20 @@ export default function RecordListPage() {
 
       {recordsQuery.isError && (
         <Alert severity='error' className='w-full'>
-          載入棋譜列表失敗，請稍後再試
+          Couldn't load your games. Please try again later.
         </Alert>
       )}
 
       {createMutation.isError && (
         <Alert severity='error' className='mb-2 w-full'>
-          新增棋譜失敗，請稍後再試
+          Couldn't create a game. Please try again later.
         </Alert>
       )}
 
       {recordsQuery.isSuccess && recordsQuery.data.records.length === 0 && (
-        <p className='mt-8 text-neutral-500'>尚無棋譜，點擊「新增棋譜」開始</p>
+        <p className='mt-8 text-neutral-500'>
+          No games yet. Click &quot;New Game&quot; to start.
+        </p>
       )}
 
       {recordsQuery.isSuccess && recordsQuery.data.records.length > 0 && (
@@ -150,20 +153,20 @@ export default function RecordListPage() {
       )}
 
       <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
-        <DialogTitle>確認刪除</DialogTitle>
+        <DialogTitle>Delete game?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            確認要刪除「{deleteTarget?.title}」嗎？此操作無法復原。
+            Delete &quot;{deleteTarget?.title}&quot;? This can&apos;t be undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteTarget(null)}>取消</Button>
+          <Button onClick={() => setDeleteTarget(null)}>Cancel</Button>
           <Button
             onClick={handleConfirmDelete}
             color='error'
             disabled={deleteMutation.isPending}
           >
-            {deleteMutation.isPending ? '刪除中...' : '刪除'}
+            {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
           </Button>
         </DialogActions>
       </Dialog>

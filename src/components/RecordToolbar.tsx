@@ -38,13 +38,13 @@ export default function RecordToolbar({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['records'] });
       queryClient.invalidateQueries({ queryKey: ['record', recordId] });
-      setSnackbar({ open: true, severity: 'success', message: '儲存成功' });
+      setSnackbar({ open: true, severity: 'success', message: 'Saved' });
     },
     onError: () => {
       setSnackbar({
         open: true,
         severity: 'error',
-        message: '儲存失敗，請稍後再試',
+        message: "Couldn't save. Please try again later.",
       });
     },
   });
