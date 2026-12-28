@@ -17,8 +17,10 @@ interface RouterContext {
 }
 
 function RootLayout() {
+  // h-dvh is the visible viewport height. On phones h-screen (100vh) is taller
+  // than the visible area while the address bar shows, so the page scrolled.
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-dvh">
       <Header />
       <main className="flex-1 overflow-auto">
         <Outlet />

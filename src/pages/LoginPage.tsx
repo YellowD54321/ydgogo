@@ -23,8 +23,10 @@ export default function LoginPage() {
     }
   };
 
+  // min-h-full fills the <main> area under the header. min-h-screen would add
+  // the header's height on top and make <main> scroll.
   return (
-    <div className='flex flex-col gap-6 justify-center items-center min-h-screen'>
+    <div className='flex flex-col gap-6 justify-center items-center min-h-full'>
       <h1 className='text-3xl font-bold'>Go Garret</h1>
 
       {auth.sessionExpired && !loginMutation.isPending && (
