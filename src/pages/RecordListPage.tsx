@@ -1,5 +1,9 @@
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import {
   Button,
@@ -27,6 +31,9 @@ import { RecordListItem } from '@/types/apis/recordsApi.types';
 import { MoveTree } from '@/models/moveTree/MoveTree';
 import { DEFAULT_RECORD_TITLE } from '@/constants/gameConfig';
 
+// How many games to ask the server for at a time.
+const RECORDS_PAGE_SIZE = 20;
+
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('zh-TW', {
     year: 'numeric',
@@ -45,10 +52,44 @@ export default function RecordListPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<RecordListItem | null>(null);
 
-  const recordsQuery = useQuery({
+  const recordsQuery = useInfiniteQuery({
     queryKey: ['records'],
-    queryFn: () => listRecords(token),
+    queryFn: ({ pageParam }) =>
+      listRecords(token, { limit: RECORDS_PAGE_SIZE, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+
+  const records =
+    recordsQuery.data?.pages.flatMap((page) => page.records) ?? [];
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = recordsQuery;
+
+  // The server filters out deleted games after it applies the limit, so a page
+  // can come back empty while more games exist. If nothing is showing yet,
+  // keep asking until there is something to show or nothing left.
+  useEffect(() => {
+    if (
+      recordsQuery.isSuccess &&
+      records.length === 0 &&
+      hasNextPage &&
+      !isFetchingNextPage &&
+      !isFetchNextPageError
+    ) {
+      fetchNextPage();
+    }
+  }, [
+    recordsQuery.isSuccess,
+    records.length,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ]);
 
   const createMutation = useMutation({
     mutationFn: () => {
@@ -99,7 +140,7 @@ export default function RecordListPage() {
 
       {recordsQuery.isPending && <CircularProgress className='mt-8' />}
 
-      {recordsQuery.isError && (
+      {recordsQuery.isError && !isFetchNextPageError && (
         <Alert severity='error' className='w-full'>
           Couldn't load your games. Please try again later.
         </Alert>
@@ -111,15 +152,15 @@ export default function RecordListPage() {
         </Alert>
       )}
 
-      {recordsQuery.isSuccess && recordsQuery.data.records.length === 0 && (
+      {recordsQuery.isSuccess && records.length === 0 && !hasNextPage && (
         <p className='mt-8 text-neutral-500'>
           No games yet. Click &quot;New Game&quot; to start.
         </p>
       )}
 
-      {recordsQuery.isSuccess && recordsQuery.data.records.length > 0 && (
+      {records.length > 0 && (
         <List className='w-full'>
-          {recordsQuery.data.records.map((record) => (
+          {records.map((record) => (
             <ListItem
               key={record.recordId}
               disablePadding
@@ -150,6 +191,27 @@ export default function RecordListPage() {
             </ListItem>
           ))}
         </List>
+      )}
+
+      {isFetchNextPageError && (
+        <Alert severity='error' className='mt-2 w-full'>
+          Couldn't load more games. Please try again.
+        </Alert>
+      )}
+
+      {hasNextPage && records.length > 0 && (
+        <Button
+          variant='outlined'
+          className='mt-2'
+          onClick={() => fetchNextPage()}
+          disabled={isFetchingNextPage}
+        >
+          {isFetchingNextPage ? 'Loading...' : 'Load more'}
+        </Button>
+      )}
+
+      {isFetchingNextPage && records.length === 0 && (
+        <CircularProgress className='mt-8' />
       )}
 
       <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
