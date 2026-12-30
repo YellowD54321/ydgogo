@@ -12,6 +12,23 @@ import {
 export const DEFAULT_TOTAL_MOVE_NUMBER = 0;
 export const ROOT_NODE_ID = 'ROOT';
 
+// The child each node was last left through, so nextStep() follows the
+// variation the user was on instead of always the main line. Kept outside
+// the class so MoveTree stays structurally the same as IMoveTree; nodes are
+// unique per tree, and entries go away with their nodes.
+const lastVisitedChild = new WeakMap<IMoveNode, IMoveNode>();
+
+/** Mark every step from the root down to node as the last visited one */
+const rememberPathTo = (node: IMoveNode): void => {
+  let child = node;
+  let parent = node.parentNode;
+  while (parent) {
+    lastVisitedChild.set(parent, child);
+    child = parent;
+    parent = parent.parentNode;
+  }
+};
+
 export class MoveTree implements IMoveTree {
   public rootNode: IMoveNode;
   public pointer: IGamePointer;
@@ -43,6 +60,7 @@ export class MoveTree implements IMoveTree {
       totalMoveNumber: this.pointer.totalMoveNumber,
       capturedGroups,
     });
+    lastVisitedChild.set(this.pointer.currentNode, newNode);
 
     this.pointer = {
       currentNode: newNode,
@@ -57,6 +75,7 @@ export class MoveTree implements IMoveTree {
     }
 
     const currentNode = this.pointer.currentNode.parentNode;
+    lastVisitedChild.set(currentNode, this.pointer.currentNode);
 
     this.pointer = {
       currentNode,
@@ -67,12 +86,18 @@ export class MoveTree implements IMoveTree {
   }
 
   public nextStep(): boolean {
-    if (this.pointer.currentNode.childrenNodes.length === 0) {
+    const { childrenNodes } = this.pointer.currentNode;
+    if (childrenNodes.length === 0) {
       return false;
     }
 
-    // FIXME: 暫時預設使用第一個子節點（主分支）
-    const currentNode = this.pointer.currentNode.childrenNodes[0];
+    // Follow the variation the user last visited from here; with none
+    // (or if it was removed), take the main line, which is the first child
+    const remembered = lastVisitedChild.get(this.pointer.currentNode);
+    const currentNode =
+      remembered && childrenNodes.includes(remembered)
+        ? remembered
+        : childrenNodes[0];
 
     this.pointer = {
       currentNode,
@@ -101,6 +126,7 @@ export class MoveTree implements IMoveTree {
   }
 
   public switchToNode(node: IMoveNode): void {
+    rememberPathTo(node);
     this.pointer = {
       currentNode: node,
       currentMoveNumber: node.currentMoveNumber,
@@ -187,6 +213,7 @@ export class MoveTree implements IMoveTree {
       currentMoveNumber: data.pointer.currentMoveNumber,
       totalMoveNumber: data.pointer.totalMoveNumber,
     };
+    rememberPathTo(moveTree.pointer.currentNode);
 
     return moveTree;
   }

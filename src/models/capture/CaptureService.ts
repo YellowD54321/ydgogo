@@ -1,6 +1,7 @@
 import { NullableStone, Point, Stone } from '@/types/point';
 import { StoneColor } from '@/constants/gameConfig';
 import { Group, CaptureAnalysis } from '@/models/capture/types';
+import { Board } from '@/models/board/Board';
 
 export class CaptureService {
   private readonly boardSize: number;
@@ -21,19 +22,21 @@ export class CaptureService {
     return adjacentPoints;
   }
 
-  public getCapturedGroups(stone: Stone, board: StoneColor[][]): Group[] {
+  public getCapturedGroups(stone: Stone, board: Board): Group[] {
     const analysis = this.analyzeCapture(stone, board);
 
     return analysis.capturedGroups;
   }
 
-  private analyzeCapture(stone: Stone, board: StoneColor[][]): CaptureAnalysis {
+  private analyzeCapture(stone: Stone, board: Board): CaptureAnalysis {
+    if (!board.isOnBoard(stone)) {
+      return { groups: [], capturedGroups: [] };
+    }
+
     const targetColor =
       stone.color === StoneColor.Black ? StoneColor.White : StoneColor.Black;
-    const movedBoard = board.map((row) => [...row]);
-
     // add movePoint stone
-    movedBoard[stone.y][stone.x] = stone.color;
+    const movedBoard = board.withStone(stone, stone.color);
 
     const adjacentPoints = this.getAdjacentPoints(stone);
     const enemyGroups = this.findEnemyGroups(
@@ -54,14 +57,14 @@ export class CaptureService {
   private findEnemyGroups(
     points: Point[],
     targetColor: StoneColor,
-    board: StoneColor[][]
+    board: Board
   ): Group[] {
     const groups: Group[] = [];
     const processedPoints = new Set<string>();
 
     points.forEach((point) => {
       const key = `${point.x},${point.y}`;
-      const isEnemy = board[point.y][point.x] === targetColor;
+      const isEnemy = board.getStone(point) === targetColor;
       if (!processedPoints.has(key) && isEnemy) {
         const group = this.findGroup(point, targetColor, board);
 
@@ -80,7 +83,7 @@ export class CaptureService {
   private findGroup(
     startPoint: Point,
     color: StoneColor,
-    board: StoneColor[][]
+    board: Board
   ): Group {
     const stones: Point[] = [];
     const liberties = new Set<string>();
@@ -96,13 +99,13 @@ export class CaptureService {
 
       visitedPoints.add(key);
 
-      if (board[point.y][point.x] === color) {
+      if (board.getStone(point) === color) {
         stones.push(point);
 
         const adjacentPoints = this.getAdjacentPoints(point);
         adjacentPoints.forEach((adjPoint) => {
           const adjKey = `${adjPoint.x},${adjPoint.y}`;
-          const adjColor = board[adjPoint.y][adjPoint.x];
+          const adjColor = board.getStone(adjPoint);
 
           if (adjColor === StoneColor.Empty) {
             liberties.add(adjKey);
@@ -125,7 +128,7 @@ export class CaptureService {
 
   public isValidPoint(
     stone: NullableStone,
-    board: StoneColor[][]
+    board: Board
   ): stone is Stone {
     const { x, y } = stone;
     if (x === null || x === undefined || y === null || y === undefined) {
@@ -136,29 +139,28 @@ export class CaptureService {
       return false;
     }
 
-    if (board[y][x] !== StoneColor.Empty) {
+    if (!board.isEmpty({ x, y })) {
       return false;
     }
 
     return true;
   }
 
-  public isSuicideMove(stone: Stone, board: StoneColor[][]): boolean {
+  public isSuicideMove(stone: Stone, board: Board): boolean {
     // check if the move can capture opponent stones
     const analysis = this.analyzeCapture(stone, board);
     if (analysis.capturedGroups.length > 0) {
       return false;
     }
 
-    const movedBoard = board.map((row) => [...row]);
-    movedBoard[stone.y][stone.x] = stone.color;
+    const movedBoard = board.withStone(stone, stone.color);
 
     // check if the move has no liberties
     const group = this.findGroup(stone, stone.color, movedBoard);
     return group.liberties.length === 0;
   }
 
-  public isLegalMove(stone: NullableStone, board: StoneColor[][]): boolean {
+  public isLegalMove(stone: NullableStone, board: Board): boolean {
     if (!this.isValidPoint(stone, board)) {
       return false;
     }

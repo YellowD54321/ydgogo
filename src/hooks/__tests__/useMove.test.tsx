@@ -54,13 +54,8 @@ describe('useMove', () => {
     const { result } = renderHook(() => useMove(), { wrapper });
 
     // 檢查初始棋盤是否為空
-    expect(result.current.boardState).toHaveLength(BOARD_SIZE);
-    result.current.boardState.forEach((row) => {
-      expect(row).toHaveLength(BOARD_SIZE);
-      row.forEach((cell) => {
-        expect(cell).toBe(StoneColor.Empty);
-      });
-    });
+    expect(result.current.board.size).toBe(BOARD_SIZE);
+    expect(result.current.board.getStones()).toEqual([]);
 
     // 檢查初始狀態
     expect(result.current.nextColor).toBe(StoneColor.Black);
@@ -85,7 +80,7 @@ describe('useMove', () => {
       result.current.handleClick({ x: 3, y: 3 });
     });
 
-    expect(result.current.boardState[3][3]).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 3, y: 3 })).toBe(StoneColor.Black);
     expect(result.current.nextColor).toBe(StoneColor.White);
 
     // 放置白子
@@ -93,7 +88,7 @@ describe('useMove', () => {
       result.current.handleClick({ x: 4, y: 4 });
     });
 
-    expect(result.current.boardState[4][4]).toBe(StoneColor.White);
+    expect(result.current.board.getStone({ x: 4, y: 4 })).toBe(StoneColor.White);
     expect(result.current.nextColor).toBe(StoneColor.Black);
   });
 
@@ -110,7 +105,7 @@ describe('useMove', () => {
       result.current.handleClick({ x: 3, y: 3 });
     });
 
-    expect(result.current.boardState[3][3]).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 3, y: 3 })).toBe(StoneColor.Black);
     expect(result.current.nextColor).toBe(StoneColor.White);
   });
 
@@ -128,8 +123,8 @@ describe('useMove', () => {
       result.current.handlePreviousStep();
     });
 
-    expect(result.current.boardState[4][4]).toBe(StoneColor.Empty);
-    expect(result.current.boardState[3][3]).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 4, y: 4 })).toBe(StoneColor.Empty);
+    expect(result.current.board.getStone({ x: 3, y: 3 })).toBe(StoneColor.Black);
     expect(result.current.nextColor).toBe(StoneColor.White);
   });
 
@@ -154,8 +149,8 @@ describe('useMove', () => {
       result.current.handleNextStep();
     });
 
-    expect(result.current.boardState[4][4]).toBe(StoneColor.White);
-    expect(result.current.boardState[3][3]).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 4, y: 4 })).toBe(StoneColor.White);
+    expect(result.current.board.getStone({ x: 3, y: 3 })).toBe(StoneColor.Black);
     expect(result.current.nextColor).toBe(StoneColor.Black);
   });
 
@@ -177,11 +172,7 @@ describe('useMove', () => {
     });
 
     // 檢查棋盤是否為空
-    result.current.boardState.forEach((row) => {
-      row.forEach((cell) => {
-        expect(cell).toBe(StoneColor.Empty);
-      });
-    });
+    expect(result.current.board.getStones()).toEqual([]);
     expect(result.current.nextColor).toBe(StoneColor.Black);
   });
 
@@ -204,8 +195,8 @@ describe('useMove', () => {
       result.current.handleSwitchNode(firstNode);
     });
 
-    expect(result.current.boardState[3][3]).toBe(StoneColor.Black);
-    expect(result.current.boardState[4][4]).toBe(StoneColor.Empty);
+    expect(result.current.board.getStone({ x: 3, y: 3 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 4, y: 4 })).toBe(StoneColor.Empty);
     expect(result.current.nextColor).toBe(StoneColor.White);
   });
 
@@ -224,10 +215,10 @@ describe('useMove', () => {
       result.current.handleClick({ x: 0, y: 1 }); // black
     });
 
-    expect(result.current.boardState[0][1]).toBe(StoneColor.Black);
-    expect(result.current.boardState[1][0]).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 1, y: 0 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 0, y: 1 })).toBe(StoneColor.Black);
 
-    expect(result.current.boardState[0][0]).toBe(StoneColor.Empty);
+    expect(result.current.board.getStone({ x: 0, y: 0 })).toBe(StoneColor.Empty);
   });
 
   it('should update board state after capturing multiple stones', () => {
@@ -271,16 +262,16 @@ describe('useMove', () => {
     });
 
     // 檢查被吃掉的白子位置是否變為空
-    expect(result.current.boardState[1][1]).toBe(StoneColor.Empty); // left white
-    expect(result.current.boardState[1][2]).toBe(StoneColor.Empty); // right white
+    expect(result.current.board.getStone({ x: 1, y: 1 })).toBe(StoneColor.Empty); // left white
+    expect(result.current.board.getStone({ x: 2, y: 1 })).toBe(StoneColor.Empty); // right white
 
     // 檢查圍住的黑子是否都在正確位置
-    expect(result.current.boardState[0][1]).toBe(StoneColor.Black);
-    expect(result.current.boardState[0][2]).toBe(StoneColor.Black);
-    expect(result.current.boardState[1][0]).toBe(StoneColor.Black);
-    expect(result.current.boardState[1][3]).toBe(StoneColor.Black);
-    expect(result.current.boardState[2][1]).toBe(StoneColor.Black);
-    expect(result.current.boardState[2][2]).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 1, y: 0 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 2, y: 0 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 0, y: 1 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 3, y: 1 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 1, y: 2 })).toBe(StoneColor.Black);
+    expect(result.current.board.getStone({ x: 2, y: 2 })).toBe(StoneColor.Black);
   });
 
   describe('Auto Save Draft', () => {

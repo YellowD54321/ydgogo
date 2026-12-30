@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import { StoneColor } from '@/constants/gameConfig';
 import { MoveTree } from '@/models/moveTree/MoveTree';
+import { Board } from '@/models/board/Board';
 import { IMoveNode } from '@/models/moveNode/types';
 import { Point } from '@/types/point';
 
@@ -11,7 +12,7 @@ export interface ButtonStates {
 }
 
 export interface MoveContextType {
-  boardState: StoneColor[][];
+  board: Board;
   moveTree: MoveTree;
   hoverPosition: Point | null;
   nextColor: StoneColor;

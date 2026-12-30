@@ -10,19 +10,18 @@ import { useMove } from '@/hooks/useMove';
 import { MoveTree } from '@/models/moveTree/MoveTree';
 import { MoveProvider } from '@/contexts/MoveProvider';
 import { Point } from '@/types/point';
+import { Board } from '@/models/board/Board';
 import { ServiceContext, ServiceContextType } from '@/contexts/ServiceContext';
 import { DraftService } from '@/services/DraftService';
 
 const mockUseMove = useMove as jest.MockedFunction<typeof useMove>;
 
-const EMPTY_BOARD = Array(BOARD_CONFIG.SIZE)
-  .fill(null)
-  .map(() => Array(BOARD_CONFIG.SIZE).fill(StoneColor.Empty));
+const EMPTY_BOARD = Board.empty(BOARD_CONFIG.SIZE);
 
 const createMockMoveTree = () => new MoveTree();
 
 const createDefaultMockResult = (overrides = {}) => ({
-  boardState: EMPTY_BOARD,
+  board: EMPTY_BOARD,
   moveTree: createMockMoveTree(),
   hoverPosition: null,
   handleMouseMove: jest.fn(),
@@ -222,20 +221,17 @@ describe('GoBoard', () => {
       WHITE: { x: 15, y: 15 },
     };
 
-    let mockBoardState: StoneColor[][];
+    let mockBoard: Board;
 
     beforeEach(() => {
-      mockBoardState = Array(BOARD_CONFIG.SIZE)
-        .fill(null)
-        .map(() => Array(BOARD_CONFIG.SIZE).fill(StoneColor.Empty));
-      mockBoardState[TEST_STONES.BLACK.y][TEST_STONES.BLACK.x] =
-        StoneColor.Black;
-      mockBoardState[TEST_STONES.WHITE.y][TEST_STONES.WHITE.x] =
-        StoneColor.White;
+      mockBoard = EMPTY_BOARD.withStones([
+        { ...TEST_STONES.BLACK, color: StoneColor.Black },
+        { ...TEST_STONES.WHITE, color: StoneColor.White },
+      ]);
 
       mockUseMove.mockImplementation(() =>
         createDefaultMockResult({
-          boardState: mockBoardState,
+          board: mockBoard,
         })
       );
       ({ container } = render(<GoBoard />, { wrapper }));
@@ -393,7 +389,7 @@ describe('GoBoard', () => {
     test('handles click on empty intersection', () => {
       mockUseMove.mockImplementation(() =>
         createDefaultMockResult({
-          boardState: EMPTY_BOARD.map((row) => [...row]),
+          board: EMPTY_BOARD,
           hoverPosition: { x: 5, y: 5 },
           handleClick: defaultMockHandleClick,
         })
@@ -406,15 +402,12 @@ describe('GoBoard', () => {
     });
 
     test('handles click on occupied position', () => {
-      const mockBoardState = Array(BOARD_CONFIG.SIZE)
-        .fill(null)
-        .map(() => Array(BOARD_CONFIG.SIZE).fill(StoneColor.Empty));
-      mockBoardState[5][5] = StoneColor.Black;
+      const mockBoard = EMPTY_BOARD.withStone({ x: 5, y: 5 }, StoneColor.Black);
       const mockHandleClick = jest.fn();
 
       mockUseMove.mockImplementation(() =>
         createDefaultMockResult({
-          boardState: mockBoardState,
+          board: mockBoard,
           hoverPosition: { x: 5, y: 5 },
           handleClick: mockHandleClick,
           nextColor: StoneColor.White,
@@ -446,14 +439,14 @@ describe('GoBoard', () => {
 
   describe('Board State', () => {
     test('updates board state after placing stone', () => {
-      const currentState = EMPTY_BOARD.map((row) => [...row]);
+      let currentBoard = EMPTY_BOARD;
       const mockHandleClick = jest.fn().mockImplementation((pos: Point) => {
-        currentState[pos.y][pos.x] = StoneColor.Black;
+        currentBoard = currentBoard.withStone(pos, StoneColor.Black);
       });
 
       mockUseMove.mockImplementation(() =>
         createDefaultMockResult({
-          boardState: currentState,
+          board: currentBoard,
           hoverPosition: { x: 5, y: 5 },
           handleClick: mockHandleClick,
         })
@@ -465,7 +458,7 @@ describe('GoBoard', () => {
 
       mockUseMove.mockImplementation(() =>
         createDefaultMockResult({
-          boardState: currentState,
+          board: currentBoard,
           hoverPosition: { x: 5, y: 5 },
           handleClick: mockHandleClick,
           nextColor: StoneColor.White,
@@ -572,9 +565,13 @@ describe('GoBoard', () => {
     });
 
     test('does not place a stone on an occupied point', () => {
-      const boardState = EMPTY_BOARD.map((row) => [...row]);
-      boardState[9][9] = StoneColor.Black;
-      const { svg, handleClick, getAllByTestId } = renderBoard({ boardState });
+      const occupiedBoard = EMPTY_BOARD.withStone(
+        { x: 9, y: 9 },
+        StoneColor.Black
+      );
+      const { svg, handleClick, getAllByTestId } = renderBoard({
+        board: occupiedBoard,
+      });
       fireEvent.keyDown(svg, { key: 'Enter' });
       fireEvent.keyDown(svg, { key: 'Enter' });
       expect(handleClick).not.toHaveBeenCalled();
