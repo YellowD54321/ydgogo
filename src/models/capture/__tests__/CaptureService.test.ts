@@ -1,6 +1,7 @@
 import { CaptureService } from '@/models/capture/CaptureService';
 import { StoneColor } from '@/constants/gameConfig';
 import { Point, Stone } from '@/types/point';
+import { Board } from '@/models/board/Board';
 
 // Subclass for testing
 class TestCaptureService extends CaptureService {
@@ -11,15 +12,13 @@ class TestCaptureService extends CaptureService {
 
 describe('CaptureService', () => {
   let boardSize: number;
-  let board: StoneColor[][];
+  let board: Board;
   let captureService: CaptureService;
   let testService: TestCaptureService;
 
   beforeEach(() => {
     boardSize = 19;
-    board = Array(boardSize)
-      .fill(null)
-      .map(() => Array(boardSize).fill(StoneColor.Empty));
+    board = Board.empty(boardSize);
     captureService = new CaptureService(boardSize);
     testService = new TestCaptureService(boardSize);
   });
@@ -59,10 +58,10 @@ describe('CaptureService', () => {
   describe('getCapturedGroups', () => {
     it('should capture a single stone with no liberties', () => {
       // Setup board state
-      board[1][1] = StoneColor.White;
-      board[0][1] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
-      board[1][2] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 1 }, StoneColor.Black);
 
       const moveStone = { x: 1, y: 2, color: StoneColor.Black };
       const result = captureService.getCapturedGroups(moveStone, board);
@@ -73,14 +72,14 @@ describe('CaptureService', () => {
 
     it('should capture multiple connected stones', () => {
       // Setup board state: two connected white stones
-      board[1][1] = StoneColor.White;
-      board[1][2] = StoneColor.White;
-      board[0][1] = StoneColor.Black;
-      board[0][2] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
-      board[1][3] = StoneColor.Black;
-      board[2][1] = StoneColor.Black;
-      board[2][2] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 2, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 3, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 2 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 2 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 2, y: 2, color: StoneColor.Black };
       const result = captureService.getCapturedGroups(moveStone, board);
@@ -92,9 +91,9 @@ describe('CaptureService', () => {
 
     it('should not capture stones with liberties', () => {
       // Setup board state: a white stone with liberties
-      board[1][1] = StoneColor.White;
-      board[0][1] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 2, y: 1, color: StoneColor.Black };
       const result = captureService.getCapturedGroups(moveStone, board);
@@ -103,8 +102,8 @@ describe('CaptureService', () => {
     });
 
     it('should capture stones on the board edge', () => {
-      board[0][0] = StoneColor.White;
-      board[1][0] = StoneColor.Black;
+      board = board.withStone({ x: 0, y: 0 }, StoneColor.White);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 1, y: 0, color: StoneColor.Black };
       const result = captureService.getCapturedGroups(moveStone, board);
@@ -114,15 +113,15 @@ describe('CaptureService', () => {
     });
 
     it('should capture multiple separate groups simultaneously', () => {
-      board[1][1] = StoneColor.White;
-      board[3][1] = StoneColor.White;
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 1, y: 3 }, StoneColor.White);
 
-      board[0][1] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
-      board[1][2] = StoneColor.Black;
-      board[3][0] = StoneColor.Black;
-      board[3][2] = StoneColor.Black;
-      board[4][1] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 3 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 3 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 4 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 1, y: 2, color: StoneColor.Black };
       const result = captureService.getCapturedGroups(moveStone, board);
@@ -133,18 +132,18 @@ describe('CaptureService', () => {
     });
 
     it('should correctly handle one group with multiple stones', () => {
-      board[1][1] = StoneColor.White;
-      board[1][2] = StoneColor.White;
-      board[2][2] = StoneColor.White;
-      board[2][1] = StoneColor.White;
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 2, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 2, y: 2 }, StoneColor.White);
+      board = board.withStone({ x: 1, y: 2 }, StoneColor.White);
 
-      board[0][1] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
-      board[1][3] = StoneColor.Black;
-      board[2][3] = StoneColor.Black;
-      board[3][2] = StoneColor.Black;
-      board[3][1] = StoneColor.Black;
-      board[2][0] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 3, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 3, y: 2 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 3 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 3 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 2 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 2, y: 0, color: StoneColor.Black };
       const result = captureService.getCapturedGroups(moveStone, board);
@@ -166,12 +165,12 @@ describe('CaptureService', () => {
 
     it('should handle board corners correctly', () => {
       // Top-left corner
-      board[0][0] = StoneColor.White;
-      board[1][0] = StoneColor.Black;
+      board = board.withStone({ x: 0, y: 0 }, StoneColor.White);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
 
       // Top-right corner
-      board[0][boardSize - 1] = StoneColor.White;
-      board[1][boardSize - 1] = StoneColor.Black;
+      board = board.withStone({ x: boardSize - 1, y: 0 }, StoneColor.White);
+      board = board.withStone({ x: boardSize - 1, y: 1 }, StoneColor.Black);
 
       const moveStone1: Stone = { x: 1, y: 0, color: StoneColor.Black };
       const result1 = captureService.getCapturedGroups(moveStone1, board);
@@ -217,7 +216,7 @@ describe('CaptureService', () => {
     });
 
     it('should return false when there is a stone in the point', () => {
-      board[5][5] = StoneColor.Black;
+      board = board.withStone({ x: 5, y: 5 }, StoneColor.Black);
       const point = { x: 5, y: 5, color: StoneColor.Black };
       expect(captureService.isValidPoint(point, board)).toBe(false);
     });
@@ -230,51 +229,51 @@ describe('CaptureService', () => {
     });
 
     it('should identify simple suicide move when surrounded by opponent stones', () => {
-      board[0][1] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
-      board[1][2] = StoneColor.Black;
-      board[2][1] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 2 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 1, y: 1, color: StoneColor.White };
       expect(captureService.isSuicideMove(moveStone, board)).toBe(true);
     });
 
     it('should identify suicide move in corner', () => {
-      board[0][1] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 0, y: 0, color: StoneColor.White };
       expect(captureService.isSuicideMove(moveStone, board)).toBe(true);
     });
 
     it('should identify suicide move on edge', () => {
-      board[0][0] = StoneColor.Black;
-      board[1][1] = StoneColor.Black;
-      board[2][0] = StoneColor.Black;
+      board = board.withStone({ x: 0, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 2 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 0, y: 1, color: StoneColor.White };
       expect(captureService.isSuicideMove(moveStone, board)).toBe(true);
     });
 
     it('should identify suicide move when connecting with friendly stones', () => {
-      board[1][1] = StoneColor.White;
-      board[0][1] = StoneColor.Black;
-      board[0][2] = StoneColor.Black;
-      board[1][0] = StoneColor.Black;
-      board[1][3] = StoneColor.Black;
-      board[2][1] = StoneColor.Black;
-      board[2][2] = StoneColor.Black;
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.White);
+      board = board.withStone({ x: 1, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 3, y: 1 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 2 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 2 }, StoneColor.Black);
 
       const moveStone: Stone = { x: 2, y: 1, color: StoneColor.White };
       expect(captureService.isSuicideMove(moveStone, board)).toBe(true);
     });
 
     it('should identify legal move that captures opponent stones', () => {
-      board[0][0] = StoneColor.Black;
-      board[0][2] = StoneColor.Black;
-      board[1][1] = StoneColor.Black;
+      board = board.withStone({ x: 0, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 2, y: 0 }, StoneColor.Black);
+      board = board.withStone({ x: 1, y: 1 }, StoneColor.Black);
 
-      board[1][0] = StoneColor.White;
+      board = board.withStone({ x: 0, y: 1 }, StoneColor.White);
 
       const moveStone: Stone = { x: 1, y: 0, color: StoneColor.White };
       expect(captureService.isSuicideMove(moveStone, board)).toBe(false);

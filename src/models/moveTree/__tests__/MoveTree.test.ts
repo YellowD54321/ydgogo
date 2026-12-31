@@ -153,4 +153,85 @@ describe('MoveTree', () => {
       expect(sideBranchMove?.id).toBe('3');
     });
   });
+
+  describe('Variation navigation', () => {
+    // Root -> B(3,3) -> main line W(4,4), side line W(5,5)
+    const buildTwoBranches = () => {
+      moveTree.addMove({ x: 3, y: 3, color: StoneColor.Black }, []);
+      moveTree.addMove({ x: 4, y: 4, color: StoneColor.White }, []);
+      moveTree.previousStep();
+      moveTree.addMove({ x: 5, y: 5, color: StoneColor.White }, []);
+    };
+
+    const currentPoint = () => ({
+      x: moveTree.pointer.currentNode.x,
+      y: moveTree.pointer.currentNode.y,
+    });
+
+    it('follows the main line when no variation was visited', () => {
+      moveTree.addMove({ x: 3, y: 3, color: StoneColor.Black }, []);
+      moveTree.addMove({ x: 4, y: 4, color: StoneColor.White }, []);
+      moveTree.switchToNode(moveTree.rootNode);
+
+      // Coming back from the root re-walks the line just played
+      moveTree.nextStep();
+      moveTree.nextStep();
+      expect(currentPoint()).toEqual({ x: 4, y: 4 });
+    });
+
+    it('returns to the side line after stepping back from it', () => {
+      buildTwoBranches();
+
+      moveTree.previousStep();
+      moveTree.previousStep();
+      moveTree.nextStep();
+      moveTree.nextStep();
+
+      expect(currentPoint()).toEqual({ x: 5, y: 5 });
+    });
+
+    it('follows the line last visited with switchToNode', () => {
+      buildTwoBranches();
+      const firstMove = moveTree.rootNode.childrenNodes[0];
+      const mainLineMove = firstMove.childrenNodes[0];
+
+      moveTree.switchToNode(mainLineMove);
+      moveTree.switchToNode(moveTree.rootNode);
+      moveTree.nextStep();
+      moveTree.nextStep();
+
+      expect(currentPoint()).toEqual({ x: 4, y: 4 });
+    });
+
+    it('falls back to the main line when the visited child was removed', () => {
+      buildTwoBranches();
+      const firstMove = moveTree.rootNode.childrenNodes[0];
+      const sideLineMove = firstMove.childrenNodes[1];
+
+      moveTree.previousStep();
+      firstMove.removeChild(sideLineMove);
+      moveTree.nextStep();
+
+      expect(currentPoint()).toEqual({ x: 4, y: 4 });
+    });
+
+    it('forgets visited variations after clear', () => {
+      buildTwoBranches();
+      moveTree.clear();
+
+      expect(moveTree.nextStep()).toBe(false);
+    });
+
+    it('follows the saved position after deserialize', () => {
+      buildTwoBranches();
+      const restored = MoveTree.deserialize(moveTree.serialize());
+
+      restored.switchToNode(restored.rootNode);
+      restored.nextStep();
+      restored.nextStep();
+
+      expect(restored.pointer.currentNode.x).toBe(5);
+      expect(restored.pointer.currentNode.y).toBe(5);
+    });
+  });
 });

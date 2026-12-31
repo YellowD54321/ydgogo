@@ -22,7 +22,7 @@ const STONE_LABEL: Record<StoneColor, string> = {
 };
 
 const GoBoard: FC = () => {
-  const { boardState, hoverPosition, handleMouseMove, handleClick, nextColor } =
+  const { board, hoverPosition, handleMouseMove, handleClick, nextColor } =
     useMove();
 
   // Keyboard cursor, kept apart from the mouse preview because it can
@@ -39,7 +39,7 @@ const GoBoard: FC = () => {
     onPositionChange: handleMouseMove,
     onConfirmPosition: handleClick,
     isValidPosition: (position) =>
-      boardState[position.y][position.x] === StoneColor.Empty,
+      board.isOnBoard(position) && board.isEmpty(position),
   });
 
   const handleMouseMoveOnBoard = (e: React.MouseEvent<SVGElement>) => {
@@ -96,7 +96,7 @@ const GoBoard: FC = () => {
     if (action.type === 'move') {
       moveKeyboardCursor(action.point);
     } else if (action.type === 'place') {
-      if (boardState[cursor.y][cursor.x] === StoneColor.Empty) {
+      if (board.isEmpty(cursor)) {
         handleClick(cursor);
       }
       setKeyboardCursor(cursor);
@@ -107,14 +107,15 @@ const GoBoard: FC = () => {
 
   const cursorAnnouncement = keyboardCursor
     ? `${toBoardCoordinate(keyboardCursor)}, ${
-        STONE_LABEL[boardState[keyboardCursor.y][keyboardCursor.x]]
+        STONE_LABEL[board.getStone(keyboardCursor)]
       }`
     : '';
 
   const handleBoardClick = (): void => {
     if (
       hoverPosition &&
-      boardState[hoverPosition.y][hoverPosition.x] === StoneColor.Empty
+      board.isOnBoard(hoverPosition) &&
+      board.isEmpty(hoverPosition)
     ) {
       handleClick(hoverPosition);
     }
@@ -190,32 +191,25 @@ const GoBoard: FC = () => {
           ))}
 
           {/* 繪製棋子 */}
-          {boardState.map((row, y) =>
-            row.map((cell, x) => {
-              if (cell === StoneColor.Empty) return null;
-              const stoneColor = cell === StoneColor.Black ? 'black' : 'white';
-              const strokeColor = cell === StoneColor.White ? 'black' : 'none';
-              return (
-                <circle
-                  key={`${x}-${y}`}
-                  cx={BOARD_CONFIG.PADDING + x * BOARD_CONFIG.CELL_SIZE}
-                  cy={BOARD_CONFIG.PADDING + y * BOARD_CONFIG.CELL_SIZE}
-                  r={BOARD_CONFIG.CELL_SIZE / 2 - 1}
-                  fill={stoneColor}
-                  stroke={strokeColor}
-                />
-              );
-            })
-          )}
+          {board.getStones().map(({ x, y, color }) => {
+            const stoneColor = color === StoneColor.Black ? 'black' : 'white';
+            const strokeColor = color === StoneColor.White ? 'black' : 'none';
+            return (
+              <circle
+                key={`${x}-${y}`}
+                cx={BOARD_CONFIG.PADDING + x * BOARD_CONFIG.CELL_SIZE}
+                cy={BOARD_CONFIG.PADDING + y * BOARD_CONFIG.CELL_SIZE}
+                r={BOARD_CONFIG.CELL_SIZE / 2 - 1}
+                fill={stoneColor}
+                stroke={strokeColor}
+              />
+            );
+          })}
 
           {/* 預覽棋子 */}
           {hoverPosition &&
-            hoverPosition.x >= 0 &&
-            hoverPosition.x < BOARD_CONFIG.SIZE &&
-            hoverPosition.y >= 0 &&
-            hoverPosition.y < BOARD_CONFIG.SIZE &&
-            boardState[hoverPosition.y][hoverPosition.x] ===
-              StoneColor.Empty && (
+            board.isOnBoard(hoverPosition) &&
+            board.isEmpty(hoverPosition) && (
               <circle
                 cx={
                   BOARD_CONFIG.PADDING +
@@ -268,7 +262,7 @@ const GoBoard: FC = () => {
           <MagnifierOverlay
             centerPosition={touchState.touchPosition}
             currentPosition={touchState.touchPosition}
-            boardState={boardState}
+            board={board}
             nextColor={nextColor}
             fingerPosition={touchState.fingerPosition}
           />

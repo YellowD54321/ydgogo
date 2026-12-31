@@ -1,11 +1,12 @@
 import { FC, useMemo } from 'react';
 import { Point } from '@/types/point';
 import { BOARD_CONFIG, StoneColor } from '@/constants/gameConfig';
+import { Board } from '@/models/board/Board';
 
 interface MagnifierOverlayProps {
   centerPosition: Point; // 中心點座標（棋盤座標）
   currentPosition: Point | null; // 當前選中的座標（棋盤座標）
-  boardState: StoneColor[][]; // 棋盤狀態
+  board: Board; // 棋盤狀態
   nextColor: StoneColor; // 下一步的顏色
   fingerPosition: { x: number; y: number }; // 手指位置（螢幕座標）
 }
@@ -28,7 +29,7 @@ interface MagnifierRange {
 const MagnifierOverlay: FC<MagnifierOverlayProps> = ({
   centerPosition,
   currentPosition,
-  boardState,
+  board,
   nextColor,
   fingerPosition,
 }) => {
@@ -194,7 +195,9 @@ const MagnifierOverlay: FC<MagnifierOverlayProps> = ({
                 { length: magnifierRange.endX - magnifierRange.startX + 1 },
                 (_, i) => i + magnifierRange.startX
               ).map((x) => {
-                const stone = boardState[y]?.[x];
+                const point = { x, y };
+                if (!board.isOnBoard(point)) return null;
+                const stone = board.getStone(point);
                 if (stone === StoneColor.Empty) return null;
 
                 const cx = (x - magnifierRange.startX) * magnifiedCellSize;
@@ -221,8 +224,8 @@ const MagnifierOverlay: FC<MagnifierOverlayProps> = ({
               currentPosition.x <= magnifierRange.endX &&
               currentPosition.y >= magnifierRange.startY &&
               currentPosition.y <= magnifierRange.endY &&
-              boardState[currentPosition.y]?.[currentPosition.x] ===
-                StoneColor.Empty && (
+              board.isOnBoard(currentPosition) &&
+              board.isEmpty(currentPosition) && (
                 <>
                   {/* 預覽棋子 */}
                   <circle

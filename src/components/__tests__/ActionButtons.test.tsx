@@ -5,6 +5,7 @@ import { useMove } from '@/hooks/useMove';
 import { MoveContextType } from '@/contexts/MoveContext';
 import { StoneColor } from '@/constants/gameConfig';
 import { MoveTree } from '@/models/moveTree/MoveTree';
+import { Board } from '@/models/board/Board';
 
 interface IconButtonProps {
   children: React.ReactNode;
@@ -90,9 +91,7 @@ jest.mock('../../hooks/useMove');
 const mockUseMove = useMove as jest.MockedFunction<typeof useMove>;
 
 const createMockContext = (overrides = {}): MoveContextType => ({
-  boardState: Array(19)
-    .fill(null)
-    .map(() => Array(19).fill(StoneColor.Empty)),
+  board: Board.empty(19),
   moveTree: new MoveTree(),
   hoverPosition: null,
   nextColor: StoneColor.Black,
