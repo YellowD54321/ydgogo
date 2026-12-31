@@ -131,3 +131,13 @@ localStorage（key 見 `src/constants/authConfig.ts`），讓路由守衛視為�
 - lint 和 TypeScript 型別檢查加建置（`.github/workflows/lint-build.yml`，即 `npm run lint` 和 `npm run build`）
 - 單元測試（`.github/workflows/unit-test.yml`）
 - E2E 測試（`.github/workflows/e2e-test.yml`）
+
+## 部署
+
+正式網站 `https://www.go-garret.com` 放在 **AWS Amplify Hosting**，Amplify 連著這個 GitHub repo，`master` 有新的 commit（PR 合併）就會自動建置和部署，不經過 GitHub Actions，也不需要手動操作。
+
+- **建置設定：** 在 repo 根目錄的 `amplify.yml`（`npm ci`、`npm run build`，輸出 `dist/`）。這個檔案存在時，Amplify 會用它，不用主控台裡存的建置設定，所以要改建置步驟就改這個檔案。
+- **環境變數：** 正式版的 `VITE_API_BASE_URL`（後端 API，目前是 `https://api.go-garret.com`）和 `VITE_GOOGLE_CLIENT_ID` 設定在 Amplify 主控台：App → Hosting → Environment variables。這兩個值是在建置時打包進前端的，改了之後要重新部署一次才會生效。repo 裡不放任何 `.env` 檔。
+- **單頁應用的網址：** 網址由前端路由處理，Amplify 要有一條 rewrite 規則，把找不到的路徑導回 `/index.html`，重新整理 `/records/...` 這類頁面才不會 404。這條規則設定在 Amplify 主控台的 Rewrites and redirects，不在 `amplify.yml` 裡。
+- **網域：** `www.go-garret.com` 在 Amplify 的 Custom domains 設定。後端的 CORS 只允許 `https://www.go-garret.com`，所以網站要用 www 這個網址開。
+- **部署紀錄：** 每次部署的建置 log 在 Amplify 主控台該 app 的部署紀錄裡看。
