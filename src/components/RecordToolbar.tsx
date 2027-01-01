@@ -6,6 +6,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMove } from '@/hooks/useMove';
 import { updateRecord } from '@/services/api/recordsApi';
 import { ISerializedMoveTree } from '@/models/serialize/types';
+import {
+  MAX_TITLE_LENGTH,
+  isInvalidTitleError,
+  normalizeTitle,
+} from '@/utils/recordTitle';
 
 interface RecordToolbarProps {
   recordId: string;
@@ -24,6 +29,8 @@ export default function RecordToolbar({
   const token = auth.token!;
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
+  // 開始編輯前的標題；確認時標題是空的就退回這個
+  const [titleBeforeEdit, setTitleBeforeEdit] = useState(title);
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     severity: 'success' | 'error';
@@ -33,23 +40,36 @@ export default function RecordToolbar({
   const saveMutation = useMutation({
     mutationFn: () => {
       const gameTree: ISerializedMoveTree = JSON.parse(moveTree.serialize());
-      return updateRecord(token, recordId, { title, gameTree });
+      // 還在編輯時直接按儲存，也要送整理過的標題
+      const safeTitle = normalizeTitle(title, titleBeforeEdit);
+      return updateRecord(token, recordId, { title: safeTitle, gameTree });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['records'] });
       queryClient.invalidateQueries({ queryKey: ['record', recordId] });
       setSnackbar({ open: true, severity: 'success', message: 'Saved' });
     },
-    onError: () => {
+    onError: (error) => {
       setSnackbar({
         open: true,
         severity: 'error',
-        message: "Couldn't save. Please try again later.",
+        message: isInvalidTitleError(error)
+          ? 'Please enter a title.'
+          : "Couldn't save. Please try again later.",
       });
     },
   });
 
+  const handleTitleEditStart = () => {
+    setTitleBeforeEdit(title);
+    setIsEditingTitle(true);
+  };
+
   const handleTitleConfirm = () => {
+    const nextTitle = normalizeTitle(title, titleBeforeEdit);
+    if (nextTitle !== title) {
+      onTitleChange(nextTitle);
+    }
     setIsEditingTitle(false);
   };
 
@@ -71,7 +91,12 @@ export default function RecordToolbar({
               size='small'
               autoFocus
               variant='standard'
-              slotProps={{ htmlInput: { 'aria-label': 'Record title' } }}
+              slotProps={{
+                htmlInput: {
+                  'aria-label': 'Record title',
+                  maxLength: MAX_TITLE_LENGTH,
+                },
+              }}
             />
             <IconButton
               size='small'
@@ -87,7 +112,7 @@ export default function RecordToolbar({
             <IconButton
               size='small'
               aria-label='Edit title'
-              onClick={() => setIsEditingTitle(true)}
+              onClick={handleTitleEditStart}
             >
               <Edit fontSize='small' />
             </IconButton>
