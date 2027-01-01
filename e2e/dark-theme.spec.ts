@@ -46,8 +46,9 @@ const RECORDS = [
 ];
 
 async function mockRecordsApi(page: Page) {
-  // Only intercept the API host, not the /records page navigation.
-  await page.route('http://localhost:3000/records*', async (route) => {
+  // Only intercept the API host, not the /records page navigation. `**`
+  // because a single `*` stops at `/` and would miss /records/{recordId}.
+  await page.route('http://localhost:3000/records**', async (route) => {
     const url = new URL(route.request().url());
     if (route.request().method() !== 'GET') return route.continue();
     if (url.pathname === '/records') {
