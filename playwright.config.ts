@@ -8,6 +8,11 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 5173;
 const BASE_URL = `http://localhost:${PORT}`;
 
+// 離線測試（issue #29）要用正式打包版，dev server 不會啟用 Service Worker
+const PREVIEW_PORT = 4173;
+const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}`;
+const OFFLINE_SPEC = /offline\.spec\.ts/;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -25,13 +30,27 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: OFFLINE_SPEC,
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'offline',
+      testMatch: OFFLINE_SPEC,
+      use: { ...devices['Desktop Chrome'], baseURL: PREVIEW_URL },
+    },
   ],
-  webServer: {
-    command: 'npm run dev',
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
+  webServer: [
+    {
+      command: 'npm run dev',
+      url: BASE_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120 * 1000,
+    },
+    {
+      command: `npm run build && npx vite preview --port ${PREVIEW_PORT} --strictPort`,
+      url: PREVIEW_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180 * 1000,
+    },
+  ],
 });
