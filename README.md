@@ -16,6 +16,7 @@
 - **不登入也能用：** 每一步都自動存成草稿在瀏覽器的 IndexedDB，重新整理頁面棋局還在。
 - **雲端棋譜：** 用 Google 帳號登入後，可以新增、刪除、編輯自己的棋譜，存到後端。
 - **離線編輯：** 編輯雲端棋譜時先存在本機並標記待同步，網路恢復時自動送回後端。
+- **斷網也能開網站：** 用 Service Worker（`vite-plugin-pwa`）預先快取打包後的程式、樣式和圖示，開過一次之後，斷網重新整理或從主畫面開啟都載得出來。新版部署後會在背景更新，下次開啟就是新版。
 
 ## 架構
 
@@ -102,6 +103,8 @@ npm run test:coverage # 產生覆蓋率報告
 
 E2E 測試位於 `e2e/`，會自動啟動 Vite dev server（本地會重用既有 server）。目前涵蓋落子、黑白交替、提子、重整後草稿保留，以及登入前後的路由導向。
 
+`e2e/offline.spec.ts` 例外：Service Worker 只在正式打包版註冊，所以這個檔案由 `offline` project 對 `vite preview`（port 4173）執行，Playwright 會先跑 `npm run build` 再啟動 preview。
+
 ```bash
 npm run test:e2e         # 執行 E2E 測試（headless）
 npm run test:e2e:ui      # 以 UI 模式開啟，可逐步除錯
@@ -138,6 +141,6 @@ localStorage（key 見 `src/constants/authConfig.ts`），讓路由守衛視為�
 
 - **建置設定：** 在 repo 根目錄的 `amplify.yml`（`npm ci`、`npm run build`，輸出 `dist/`）。這個檔案存在時，Amplify 會用它，不用主控台裡存的建置設定，所以要改建置步驟就改這個檔案。
 - **環境變數：** 正式版的 `VITE_API_BASE_URL`（後端 API，目前是 `https://api.go-garret.com`）和 `VITE_GOOGLE_CLIENT_ID` 設定在 Amplify 主控台：App → Hosting → Environment variables。這兩個值是在建置時打包進前端的，改了之後要重新部署一次才會生效。repo 裡不放任何 `.env` 檔。
-- **單頁應用的網址：** 網址由前端路由處理，Amplify 要有一條 rewrite 規則，把找不到的路徑導回 `/index.html`，重新整理 `/records/...` 這類頁面才不會 404。這條規則設定在 Amplify 主控台的 Rewrites and redirects，不在 `amplify.yml` 裡。
+- **單頁應用的網址：** 網址由前端路由處理，Amplify 要有一條 rewrite 規則，把找不到的路徑導回 `/index.html`，重新整理 `/records/...` 這類頁面才不會 404。這條規則設定在 Amplify 主控台的 Rewrites and redirects，不在 `amplify.yml` 裡。這條規則不能蓋掉 `sw.js`、`workbox-*.js`、`registerSW.js` 和 `site.webmanifest`，這幾個檔案要原樣回傳，Service Worker 才裝得起來。
 - **網域：** `www.go-garret.com` 在 Amplify 的 Custom domains 設定。後端的 CORS 只允許 `https://www.go-garret.com`，所以網站要用 www 這個網址開。
 - **部署紀錄：** 每次部署的建置 log 在 Amplify 主控台該 app 的部署紀錄裡看。
