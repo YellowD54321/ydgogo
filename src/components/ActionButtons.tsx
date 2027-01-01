@@ -7,6 +7,7 @@ import {
   DialogContentText,
   DialogActions,
   Button,
+  Paper,
 } from '@mui/material';
 import { RestartAlt, ArrowBack, ArrowForward } from '@mui/icons-material';
 import { useMove } from '@/hooks/useMove';
@@ -33,7 +34,11 @@ const ActionButtons = () => {
 
   return (
     <>
-      <div className='flex fixed bottom-4 left-1/2 z-10 gap-2 p-2 bg-white rounded-lg shadow-md transform -translate-x-1/2'>
+      <Paper
+        elevation={3}
+        data-testid='move-controls'
+        className='flex fixed bottom-4 left-1/2 z-10 gap-2 p-2 rounded-lg transform -translate-x-1/2'
+      >
         <Tooltip title='Clear board'>
           <span>
             <IconButton
@@ -69,7 +74,7 @@ const ActionButtons = () => {
             </IconButton>
           </span>
         </Tooltip>
-      </div>
+      </Paper>
 
       <Dialog open={openClearDialog} onClose={handleCancelClear}>
         <DialogTitle>Clear board?</DialogTitle>

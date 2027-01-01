@@ -48,6 +48,19 @@ jest.mock('@mui/material', () => ({
       {children}
     </button>
   ),
+  Paper: ({
+    children,
+    className,
+    'data-testid': testId,
+  }: {
+    children: React.ReactNode;
+    className?: string;
+    'data-testid'?: string;
+  }) => (
+    <div className={className} data-testid={testId}>
+      {children}
+    </div>
+  ),
   Tooltip: ({ children, title }: TooltipProps) => (
     <div data-tooltip={title}>{children}</div>
   ),
@@ -113,6 +126,11 @@ describe('ActionButtons', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseMove.mockReturnValue(createMockContext());
+  });
+
+  it('puts the controls on a theme surface instead of a white box', () => {
+    const { getByTestId } = render(<ActionButtons />);
+    expect(getByTestId('move-controls')).not.toHaveClass('bg-white');
   });
 
   it('should render all buttons with correct tooltips', () => {

@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { ThemeProvider } from '@mui/material/styles';
 import { AuthProvider } from '@/contexts/AuthProvider';
 import { useAuth } from '@/hooks/useAuth';
 import { router } from '@/router';
+import { theme } from '@/theme';
 import { isUnauthorizedError } from '@/services/api/common/apiClient';
 import '@/index.css';
 
@@ -38,12 +40,14 @@ function InnerApp() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <GoogleOAuthProvider clientId={googleClientId}>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <InnerApp />
-        </AuthProvider>
-      </QueryClientProvider>
-    </GoogleOAuthProvider>
+    <ThemeProvider theme={theme}>
+      <GoogleOAuthProvider clientId={googleClientId}>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <InnerApp />
+          </AuthProvider>
+        </QueryClientProvider>
+      </GoogleOAuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 );
