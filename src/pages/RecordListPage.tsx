@@ -153,7 +153,7 @@ export default function RecordListPage() {
       )}
 
       {recordsQuery.isSuccess && records.length === 0 && !hasNextPage && (
-        <p className='mt-8 text-neutral-500'>
+        <p className='mt-8 text-neutral-400'>
           No games yet. Click &quot;New Game&quot; to start.
         </p>
       )}
