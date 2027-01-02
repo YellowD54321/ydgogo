@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
 import { CircularProgress, Alert } from '@mui/material';
@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useSyncOnReconnect } from '@/hooks/useSyncOnReconnect';
 import { getRecord } from '@/services/api/recordsApi';
 import { MoveTree } from '@/models/moveTree/MoveTree';
+import { RecordDetail } from '@/types/apis/recordsApi.types';
 
 function RecordEditContent() {
   const { recordId } = useParams({ from: '/records/$recordId' });
@@ -20,15 +21,11 @@ function RecordEditContent() {
 
   useSyncOnReconnect();
 
-  const [title, setTitle] = useState('');
-
   const recordQuery = useQuery({
     queryKey: ['record', recordId],
-    queryFn: async () => {
-      const record = await getRecord(token, recordId);
-      setTitle(record.title);
-      return record;
-    },
+    queryFn: () => getRecord(token, recordId),
+    // 編輯器手上的才是最新版本；切回視窗時重抓會蓋掉正在打的標題
+    refetchOnWindowFocus: false,
   });
 
   if (recordQuery.isPending) {
@@ -49,8 +46,31 @@ function RecordEditContent() {
     );
   }
 
-  const moveTree = MoveTree.deserialize(
-    JSON.stringify(recordQuery.data.gameTree),
+  // key 換棋譜就重新掛載，標題只從第一次載入的資料取
+  return (
+    <RecordEditor
+      key={recordId}
+      recordId={recordId}
+      record={recordQuery.data}
+      userId={auth.user?.userId}
+    />
+  );
+}
+
+interface RecordEditorProps {
+  recordId: string;
+  record: RecordDetail;
+  userId?: string;
+}
+
+function RecordEditor({ recordId, record, userId }: RecordEditorProps) {
+  // 之後重抓（例如儲存後）不會蓋掉使用者正在編輯的標題
+  const [title, setTitle] = useState(record.title);
+
+  // 每次載入只解析一次，不要每打一個字就解析
+  const moveTree = useMemo(
+    () => MoveTree.deserialize(JSON.stringify(record.gameTree)),
+    [record.gameTree],
   );
 
   return (
@@ -60,7 +80,7 @@ function RecordEditContent() {
         initialMoveTree={moveTree}
         recordId={recordId}
         recordTitle={title}
-        userId={auth.user?.userId}
+        userId={userId}
       >
         <RecordToolbar
           recordId={recordId}
